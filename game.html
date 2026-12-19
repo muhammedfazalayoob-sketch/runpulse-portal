@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Islamic Word Search - Lafz Dhoondein</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --emerald-deep: #022c22;
+            --emerald-mid: #064e3b;
+            --emerald-light: #047857;
+            --gold: #f59e0b;
+            --gold-bright: #fcd34d;
+            --gold-soft: rgba(245, 158, 11, 0.25);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--emerald-deep);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 40%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f59e0b' fill-opacity='0.06'%3E%3Cpath d='M30 0l7.5 15L52.5 15 45 30l7.5 15H37.5L30 60l-7.5-15H7.5L15 30 7.5 15h15L30 0zm0 11.18L25.59 20H16.18l4.41 8.82L16.18 37.64h9.41L30 46.46l4.41-8.82h9.41l-4.41-8.82 4.41-8.82h-9.41L30 11.18z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: #ecfdf5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-arabic-style {
+            font-family: 'Amiri', serif;
+        }
+
+        .glass-panel {
+            background: rgba(6, 78, 59, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #022c22;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .gold-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .gold-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Word Search Grid */
+        #grid-wrapper {
+            position: relative;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #selection-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        #grid-container {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            gap: 2px;
+        }
+
+        .grid-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border-radius: 0.45rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+            aspect-ratio: 1 / 1;
+            color: #ecfdf5;
+            background: rgba(2, 44, 34, 0.52);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .grid-cell:hover {
+            background: rgba(16, 185, 129, 0.28);
+        }
+
+        .grid-cell.selected {
+            color: #022c22;
+            font-weight: 800;
+            transform: scale(1.06);
+        }
+
+        .grid-cell.tap-start {
+            box-shadow: 0 0 0 2px #fcd34d, 0 0 12px rgba(252, 211, 77, 0.7);
+            background: rgba(245, 158, 11, 0.35);
+        }
+
+        @keyframes hintPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(252, 211, 77, 0.9), inset 0 0 8px rgba(252, 211, 77, 0.6);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 0 6px rgba(252, 211, 77, 0), inset 0 0 12px rgba(252, 211, 77, 0.9);
+                transform: scale(1.08);
+            }
+        }
+
+        .grid-cell.hint-pulse {
+            animation: hintPulse 1.1s infinite;
+            background: rgba(245, 158, 11, 0.45);
+            color: #fef3c7;
+            border-color: #fcd34d;
+            z-index: 20;
+        }
+
+        .word-pill {
+            transition: all 0.25s ease;
+        }
+
+        .word-pill.found {
+            text-decoration: line-through;
+            opacity: 0.75;
+            transform: scale(0.96);
+        }
+
+        @keyframes toastSlideIn {
+            0% { opacity: 0; transform: translate(-50%, 20px) scale(0.94); }
+            100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+
+        .toast-active {
+            animation: toastSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-animate {
+            animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .star-gold {
+            color: #fbbf24;
+            filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.4);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start p-3 sm:p-5">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Main Container -->
+    <div class="w-full max-w-5xl mx-auto flex flex-col gap-3 sm:gap-4">
+
+        <!-- Header -->
+        <header class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg border border-amber-200/40 shrink-0">
+                    <!-- Crescent & Star SVG -->
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7 text-emerald-950" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2a9.93 9.93 0 0 0-3.3.56A8 8 0 1 1 2.56 15.3 10 10 0 1 0 12 2zm5.5 5.5-.9 2.1-2.1.9 2.1.9.9 2.1.9-2.1 2.1-.9-2.1-.9-.9-2.1z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight text-amber-300">
+                        Islamic Word Search
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-emerald-200 font-medium">
+                        Lafz Dhoondein • Find the Sacred Words
+                    </p>
+                </div>
+            </div>
+
+            <!-- Category & Controls -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <select id="category-select" onchange="changeCategory(this.value)" class="bg-emerald-950/90 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 outline-none focus:border-amber-300 cursor-pointer">
+                    <option value="pillars">Pillars & Basics (10×10)</option>
+                    <option value="places">Sacred Places (10×10)</option>
+                    <option value="months">Islamic Months (12×12)</option>
+                    <option value="prophets">Prophets / Ambiya (12×12)</option>
+                </select>
+
+                <select id="difficulty-select" onchange="changeDifficulty(this.value)" class="bg-teal-950/90 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 outline-none focus:border-amber-300 cursor-pointer">
+                    <option value="easy">Easy (↔ ↕)</option>
+                    <option value="medium" selected>Medium (↔ ↕ ↘ ↗)</option>
+                    <option value="hard">Hard (All 8)</option>
+                </select>
+
+                <button id="sound-btn" onclick="toggleSound()" class="p-2 rounded-xl bg-emerald-950/80 border border-amber-400/30 text-amber-300 hover:bg-emerald-900 transition" title="Sound On/Off">
+                    <span id="sound-icon" class="text-base leading-none">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- HUD Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
+            <!-- Score & Streak -->
+            <div class="glass-panel rounded-xl px-3 py-2 flex flex-col sm:flex-row items-center justify-center sm:justify-between">
+                <span class="text-[10px] sm:text-xs text-emerald-200/90 font-medium uppercase tracking-wider">Score</span>
+                <div class="flex items-center gap-1.5">
+                    <span id="score-display" class="text-sm sm:text-lg font-extrabold text-amber-300 font-mono">0</span>
+                    <span id="streak-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400 text-emerald-950">x2</span>
+                </div>
+            </div>
+
+            <!-- Timer -->
+            <div class="glass-panel rounded-xl px-3 py-2 flex flex-col sm:flex-row items-center justify-center sm:justify-between">
+                <span class="text-[10px] sm:text-xs text-emerald-200/90 font-medium uppercase tracking-wider">Time</span>
+                <span id="timer-display" class="text-sm sm:text-lg font-extrabold text-amber-300 font-mono">00:00</span>
+            </div>
+
+            <!-- Found Counter -->
+            <div class="glass-panel rounded-xl px-3 py-2 flex flex-col sm:flex-row items-center justify-center sm:justify-between">
+                <span class="text-[10px] sm:text-xs text-emerald-200/90 font-medium uppercase tracking-wider">Found</span>
+                <span id="found-display" class="text-sm sm:text-lg font-extrabold text-emerald-300">0 / 10</span>
+            </div>
+
+            <!-- Hint Button -->
+            <button onclick="useHint()" class="glass-panel rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 text-amber-300 hover:bg-amber-500/20 border border-amber-400/40 transition font-bold text-xs sm:text-sm cursor-pointer">
+                <span>💡</span>
+                <span>Hint</span>
+            </button>
+
+            <!-- Shuffle / New Puzzle -->
+            <button onclick="initGame()" class="gold-btn col-span-2 sm:col-span-1 rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+                <span>↻</span>
+                <span>New Grid</span>
+            </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-emerald-950/80 rounded-full overflow-hidden border border-amber-400/20 shadow-inner">
+            <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-400 transition-all duration-500 ease-out rounded-full"></div>
+        </div>
+        </header>
+
+        <!-- HUD Bar -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-3">
+            <!-- Timer -->
+            <div class="glass-panel rounded-xl px-2 py-2 sm:px-4 sm:py-2.5 flex flex-col sm:flex-row items-center justify-center sm:justify-between">
+                <span class="text-[10px] sm:text-xs text-emerald-200/90 font-medium uppercase tracking-wider">Time</span>
+                <span id="timer-display" class="text-sm sm:text-lg font-extrabold text-amber-300 font-mono">00:00</span>
+            </div>
+
+            <!-- Found Counter -->
+            <div class="glass-panel rounded-xl px-2 py-2 sm:px-4 sm:py-2.5 flex flex-col sm:flex-row items-center justify-center sm:justify-between">
+                <span class="text-[10px] sm:text-xs text-emerald-200/90 font-medium uppercase tracking-wider">Found</span>
+                <span id="found-display" class="text-sm sm:text-lg font-extrabold text-emerald-300">0 / 10</span>
+            </div>
+
+            <!-- Hint Button -->
+            <button onclick="useHint()" class="glass-panel rounded-xl px-2 py-2 sm:px-4 sm:py-2.5 flex items-center justify-center gap-1.5 text-amber-300 hover:bg-amber-500/20 border border-amber-400/40 transition font-bold text-xs sm:text-sm cursor-pointer">
+                <span>💡</span>
+                <span>Hint</span>
+            </button>
+
+            <!-- Shuffle / New Puzzle -->
+            <button onclick="initGame()" class="gold-btn rounded-xl px-2 py-2 sm:px-4 sm:py-2.5 flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+                <span>↻</span>
+                <span class="hidden sm:inline">Shuffle</span>
+                <span class="sm:hidden">New</span>
+            </button>
+        </div>
+
+        <!-- Main Game Area: Grid + Word Bank -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+
+            <!-- Left: Interactive Letter Grid -->
+            <div class="lg:col-span-8 glass-panel rounded-2xl p-2.5 sm:p-4 flex flex-col items-center">
+                <!-- Live Selection Preview Pill -->
+                <div class="w-full flex items-center justify-between mb-2 px-1 min-h-[28px]">
+                    <span class="text-[11px] sm:text-xs text-emerald-200/80">
+                        Drag ya tap-start/tap-end se lafz chunein
+                    </span>
+                    <div id="live-word" class="px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-extrabold tracking-widest uppercase min-h-[24px] flex items-center">
+                        —
+                    </div>
+                </div>
+
+                <!-- Responsive Grid Wrapper -->
+                <div id="grid-wrapper" class="w-full max-w-[540px] mx-auto bg-emerald-950/60 p-1.5 sm:p-2 rounded-xl border border-amber-500/25 shadow-inner">
+                    <svg id="selection-svg"></svg>
+                    <div id="grid-container"></div>
+                </div>
+            </div>
+
+            <!-- Right: Word Bank -->
+            <aside class="lg:col-span-4 glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-amber-400/20">
+                    <div>
+                        <h2 id="category-title" class="text-sm sm:text-base font-bold text-amber-300">
+                            Pillars & Basics
+                        </h2>
+                        <p class="text-[11px] text-emerald-200/80">Alfaaz ki List (Word Bank)</p>
+                    </div>
+                    <span id="remaining-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-900/90 border border-amber-400/30 text-amber-200">
+                        10 Baqi
+                    </span>
+                </div>
+
+                <div id="word-bank" class="flex flex-wrap lg:grid lg:grid-cols-2 gap-2">
+                    <!-- Word pills injected here -->
+                </div>
+
+                <!-- Mini Directions Legend -->
+                <div class="mt-4 pt-3 border-t border-amber-400/15 text-[11px] text-emerald-200/75 flex items-center justify-between">
+                    <span id="directions-legend">Directions: ↔ ↕ ↘ ↗</span>
+                    <span id="hint-count-label" class="text-amber-300/90 font-semibold">Hints Used: 0</span>
+                </div>
+            </aside>
+        </div>
+
+    </div>
+
+    <!-- Meaning Toast Card -->
+    <div id="meaning-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md glass-panel border-2 border-amber-400/60 rounded-2xl p-3.5 shadow-2xl flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-lg shrink-0">✨</div>
+        <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="toast-word" class="text-sm sm:text-base font-extrabold text-amber-300 tracking-wide">ZAKAT</h3>
+                <span id="toast-points" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200">+100</span>
+            </div>
+            <p id="toast-meaning" class="text-xs sm:text-sm text-emerald-50/95 leading-snug mt-0.5">Zaroorat mandon ki madad aur maal ka haq</p>
+        </div>
+    </div>
+
+    <!-- Victory Overlay Modal -->
+    <div id="victory-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-panel modal-animate rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center border-2 border-amber-400/50 relative overflow-hidden">
+            <div class="text-4xl mb-2">🌙</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-amber-300 mb-1">MashaAllah!</h2>
+            <p class="text-sm text-emerald-100 mb-4">Aapne tamam alfaaz dhoondh liye!</p>
+
+            <!-- Stars -->
+            <div id="victory-stars" class="flex justify-center gap-2 text-4xl mb-5">
+                <span class="star-gold">★</span>
+                <span class="star-gold">★</span>
+                <span class="star-gold">★</span>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-2 mb-6">
+                <div class="bg-emerald-950/70 rounded-2xl p-2.5 border border-amber-400/20">
+                    <p class="text-[10px] text-emerald-200/80 uppercase">Time</p>
+                    <p id="final-time" class="text-base sm:text-lg font-extrabold text-amber-300 font-mono">00:00</p>
+                </div>
+                <div class="bg-emerald-950/70 rounded-2xl p-2.5 border border-amber-400/20">
+                    <p class="text-[10px] text-emerald-200/80 uppercase">Score</p>
+                    <p id="final-score" class="text-base sm:text-lg font-extrabold text-teal-300 font-mono">0</p>
+                </div>
+                <div class="bg-emerald-950/70 rounded-2xl p-2.5 border border-amber-400/20">
+                    <p class="text-[10px] text-emerald-200/80 uppercase">Accuracy</p>
+                    <p id="final-accuracy" class="text-base sm:text-lg font-extrabold text-emerald-300">100%</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button onclick="nextCategory()" class="gold-btn w-full py-3 rounded-xl text-sm sm:text-base cursor-pointer">
+                    Next Category • Agla Level ➜
+                </button>
+                <button onclick="closeVictoryAndShuffle()" class="w-full py-2.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-amber-400/30 text-amber-200 font-semibold text-sm transition cursor-pointer">
+                    Play Again • Dobara Khelein
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. CATEGORIES, MEANINGS & DIFFICULTY CONFIG
+        // ============================================================
+        const WORD_MEANINGS = {
+            NAMAZ: "Allah se baat karne aur farz ibadat ka zariya (Daily Prayer)",
+            ROZA: "Subah se shaam tak Allah ki raza ke liye bhooka rehna (Fasting)",
+            ZAKAT: "Zaroorat mandon ki madad aur maal ka haq (Charity)",
+            HAJJ: "Makkah Mukarramah mein farz ziyarat aur ibadat (Pilgrimage)",
+            IMAN: "Allah, farishton, kitabon aur nabi par pukhta yaqeen (Faith)",
+            DUA: "Dil se Allah ke huzoor iltija aur maangna (Supplication)",
+            QURAN: "Allah ki aakhri aur mukammal hidayat ki kitab (Holy Book)",
+            MASJID: "Allah ka ghar jahan musalman sajda karte hain (Mosque)",
+            KALMA: "Tauheed aur Risalat ka aelan aur bunyadi iqrar",
+            SUNNAH: "Nabi Kareem (SAW) ka mubarak tareeqa aur amal",
+            MAKKAH: "Muqaddas shehr jahan Khana Kaaba waqay hai",
+            MADINAH: "Nabi Kareem (SAW) ka shehr (City of the Prophet)",
+            KAABA: "Musalmanon ka qibla aur Allah ka pehla ghar",
+            AQSA: "Musalmanon ka pehla qibla, Masjid al-Aqsa",
+            MINA: "Hajj ke dauran qiyam ki muqaddas jagah",
+            ARAFAH: "Hajj ka sab se aham rukn aur maidan-e-dua",
+            SAFA: "Masjid al-Haram mein Sa'i ki ek pahari",
+            MARWAH: "Safa aur Marwah ke darmiyan Hajj ki Sa'i",
+            HIRA: "Ghar-e-Hira jahan pehli wahi nazil hui",
+            BADR: "Islam ki pehli aur tareekhi jung ka maidan",
+            RAMADAN: "Barkat aur rozon ka muqaddas mahina (9th Month)",
+            MUHARRAM: "Islami saal ka pehla aur hurmat wala mahina",
+            SHAWWAL: "Eid-ul-Fitr ki khushiyon ka mahina (10th Month)",
+            RAJAB: "Islami saal ka saatwan aur hurmat wala mahina",
+            SHABAN: "Ramadan se pehle ibadat ki tayari ka mahina",
+            SAFAR: "Islami calendar ka doosra mahina",
+            DHULHIJJAH: "Hajj aur Eid-ul-Adha ka ba-barkat mahina",
+            ADAM: "Duniya ke pehle insaan aur pehle Nabi (AS)",
+            NUH: "Kashti banane wale aur sabr karne wale Nabi (AS)",
+            IBRAHIM: "Khalilullah — Allah ke dost aur Kaaba ke taamir karnewale",
+            MUSA: "Kalimullah — Jinhein Taurat ata ki gayi",
+            ISA: "Ruhullah — Jinhein Injeel ata ki gayi",
+            YUSUF: "Sabr, khubsoorti aur maafi ki behtareen misaal",
+            YUNUS: "Machli ke pet mein dua karne wale Nabi (AS)",
+            DAWUD: "Jinhein Zabur aur khoobsurat awaaz ata hui",
+            SULAIMAN: "Hikmat wale badshah aur Nabi (AS)",
+            AYYUB: "Be-misal sabr aur shukar ke paighambar (AS)"
+        };
+
+        const CATEGORIES = {
+            pillars: {
+                title: "Pillars & Basics",
+                size: 10,
+                words: ["NAMAZ", "ROZA", "ZAKAT", "HAJJ", "IMAN", "DUA", "QURAN", "MASJID", "KALMA", "SUNNAH"]
+            },
+            places: {
+                title: "Sacred Places",
+                size: 10,
+                words: ["MAKKAH", "MADINAH", "KAABA", "AQSA", "MINA", "ARAFAH", "SAFA", "MARWAH", "HIRA", "BADR"]
+            },
+            months: {
+                title: "Islamic Months",
+                size: 12,
+                words: ["RAMADAN", "MUHARRAM", "SHAWWAL", "RAJAB", "SHABAN", "SAFAR", "DHULHIJJAH"]
+            },
+            prophets: {
+                title: "Prophets (Ambiya)",
+                size: 12,
+                words: ["ADAM", "NUH", "IBRAHIM", "MUSA", "ISA", "YUSUF", "YUNUS", "DAWUD", "SULAIMAN", "AYYUB"]
+            }
+        };
+
+        const CATEGORY_ORDER = ["pillars", "places", "months", "prophets"];
+
+        const DIFFICULTY_DIRS = {
+            easy: {
+                label: "Directions: ↔ ↕",
+                dirs: [[0, 1], [1, 0]]
+            },
+            medium: {
+                label: "Directions: ↔ ↕ ↘ ↗",
+                dirs: [[0, 1], [1, 0], [1, 1], [-1, 1]]
+            },
+            hard: {
+                label: "Directions: All 8 (↔ ↕ ↗ ↘)",
+                dirs: [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]
+            }
+        };
+
+        // Unique vibrant highlight colors for found words
+        const WORD_COLORS = [
+            "#f59e0b", // Gold
+            "#10b981", // Emerald
+            "#38bdf8", // Sky
+            "#f472b6", // Pink
+            "#a78bfa", // Violet
+            "#fb923c", // Orange
+            "#2dd4bf", // Teal
+            "#facc15", // Yellow
+            "#4ade80", // Green
+            "#e879f9"  // Fuchsia
+        ];
+
+        // ============================================================
+        // 2. GAME STATE
+        // ============================================================
+        let currentCategoryKey = "pillars";
+        let currentDifficulty = "medium";
+        let gridSize = 10;
+        let grid = [];
+        let placedWords = []; // { word, cells: [{r,c}], color, found }
+        let foundWordsCount = 0;
+        let hintsUsed = 0;
+        let score = 0;
+        let streak = 0;
+        let attemptsCount = 0;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let toastTimeout = null;
+        let soundEnabled = true;
+
+        // Selection state (supports both drag & tap-start/tap-end)
+        let isDragging = false;
+        let startCell = null;
+        let currentCells = [];
+        let tapStartCell = null;
+
+        // ============================================================
+        // 3. WEB AUDIO API (Gentle Islamic Chime & SFX)
+        // ============================================================
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx && soundEnabled) {
+                try { audioCtx = new AudioContextClass(); } catch (e) {}
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration, delay = 0, type = 'sine', volume = 0.12) {
+            if (!soundEnabled) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            try {
+                const now = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {}
+        }
+
+        function sfxSelect() { playTone(520, 0.08, 0, 'sine', 0.06); }
+        function sfxFound() {
+            playTone(523.25, 0.3, 0, 'triangle', 0.14);   // C5
+            playTone(659.25, 0.3, 0.09, 'triangle', 0.14); // E5
+            playTone(783.99, 0.45, 0.18, 'sine', 0.16);    // G5
+        }
+        function sfxHint() {
+            playTone(880, 0.25, 0, 'sine', 0.1);
+            playTone(1046.5, 0.35, 0.12, 'sine', 0.1);
+        }
+        function sfxVictory() {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+            notes.forEach((n, idx) => playTone(n, 0.4, idx * 0.12, 'triangle', 0.14));
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) sfxSelect();
+        }
+
+        // ============================================================
+        // 4. GRID GENERATION
+        // ============================================================
+        function generateGrid(size, words) {
+            const g = Array.from({ length: size }, () => Array(size).fill(''));
+            const placed = [];
+
+            // Sort longest words first for reliable placement
+            const sortedWords = [...words].sort((a, b) => b.length - a.length);
+            const activeDirs = DIFFICULTY_DIRS[currentDifficulty].dirs;
+
+            for (let idx = 0; idx < sortedWords.length; idx++) {
+                const word = sortedWords[idx];
+                let success = false;
+                let attempts = 0;
+
+                while (!success && attempts < 280) {
+                    attempts++;
+                    const dir = activeDirs[Math.floor(Math.random() * activeDirs.length)];
+                    const startR = Math.floor(Math.random() * size);
+                    const startC = Math.floor(Math.random() * size);
+                    const endR = startR + dir[0] * (word.length - 1);
+                    const endC = startC + dir[1] * (word.length - 1);
+
+                    if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
+
+                    let fits = true;
+                    const cells = [];
+                    for (let i = 0; i < word.length; i++) {
+                        const r = startR + dir[0] * i;
+                        const c = startC + dir[1] * i;
+                        if (g[r][c] !== '' && g[r][c] !== word[i]) {
+                            fits = false;
+                            break;
+                        }
+                        cells.push({ r, c });
+                    }
+
+                    if (fits) {
+                        cells.forEach((cell, i) => {
+                            g[cell.r][cell.c] = word[i];
+                        });
+                        placed.push({
+                            word,
+                            cells,
+                            color: WORD_COLORS[idx % WORD_COLORS.length],
+                            found: false
+                        });
+                        success = true;
+                    }
+                }
+            }
+
+            // Fill remaining spaces with random uppercase letters
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (g[r][c] === '') {
+                        g[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+                    }
+                }
+            }
+
+            return { grid: g, placed };
+        }
+
+        // ============================================================
+        // 5. RENDERING & HUD
+        // ============================================================
+        function initGame() {
+            const cat = CATEGORIES[currentCategoryKey];
+            gridSize = cat.size;
+            const generated = generateGrid(gridSize, cat.words);
+            grid = generated.grid;
+            placedWords = generated.placed;
+            foundWordsCount = 0;
+            hintsUsed = 0;
+            score = 0;
+            streak = 0;
+            attemptsCount = 0;
+            isDragging = false;
+            startCell = null;
+            tapStartCell = null;
+            currentCells = [];
+            // Portal connection
+            const urlParams = new URLSearchParams(window.location.search);
+            window.portalPlayerName = ((urlParams.get('username') || urlParams.get('user') || '').trim()) || 'Guest';
+            const portalNameEl = document.getElementById('portal-player-name');
+            if (portalNameEl) portalNameEl.textContent = window.portalPlayerName;
+
+
+            document.getElementById('category-title').textContent = cat.title;
+            document.getElementById('directions-legend').textContent = DIFFICULTY_DIRS[currentDifficulty].label;
+            document.getElementById('live-word').textContent = '—';
+            document.getElementById('hint-count-label').textContent = 'Hints Used: 0';
+            document.getElementById('score-display').textContent = '0';
+            document.getElementById('streak-badge').classList.add('hidden');
+            document.getElementById('meaning-toast').classList.add('hidden');
+            document.getElementById('victory-modal').classList.add('hidden');
+
+            updateCounters();
+            renderGrid();
+            renderWordBank();
+            startTimer();
+        }
+
+        function changeCategory(key) {
+            currentCategoryKey = key;
+            initGame();
+        }
+
+        function changeDifficulty(diff) {
+            currentDifficulty = diff;
+            initGame();
+        }
+
+        function nextCategory() {
+            const idx = CATEGORY_ORDER.indexOf(currentCategoryKey);
+            const nextKey = CATEGORY_ORDER[(idx + 1) % CATEGORY_ORDER.length];
+            currentCategoryKey = nextKey;
+            document.getElementById('category-select').value = nextKey;
+            initGame();
+        }
+
+        function closeVictoryAndShuffle() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            initGame();
+        }
+
+        function updateCounters() {
+            const total = placedWords.length;
+            document.getElementById('found-display').textContent = `${foundWordsCount} / ${total}`;
+            document.getElementById('remaining-badge').textContent = `${total - foundWordsCount} Baqi`;
+            const pct = total > 0 ? Math.round((foundWordsCount / total) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function showMeaningToast(word, points) {
+            const toast = document.getElementById('meaning-toast');
+            document.getElementById('toast-word').textContent = word;
+            document.getElementById('toast-points').textContent = `+${points}`;
+            document.getElementById('toast-meaning').textContent = WORD_MEANINGS[word] || "Muqaddas Islami lafz";
+
+            toast.classList.remove('hidden', 'toast-active');
+            void toast.offsetWidth; // trigger reflow for animation
+            toast.classList.add('toast-active');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3400);
+        }
+
+        function renderGrid() {
+            const container = document.getElementById('grid-container');
+            container.innerHTML = '';
+            container.style.gridTemplateColumns = `repeat(${gridSize}, minmax(0, 1fr))`;
+
+            const fontSizeClass = gridSize >= 12
+                ? 'text-xs sm:text-base md:text-lg'
+                : 'text-sm sm:text-lg md:text-xl';
+
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = `grid-cell ${fontSizeClass}`;
+                    cell.textContent = grid[r][c];
+                    cell.dataset.r = r;
+                    cell.dataset.c = c;
+                    container.appendChild(cell);
+                }
+            }
+
+            // Redraw permanent highlights SVG after layout settles
+            requestAnimationFrame(drawSelectionSVG);
+        }
+
+        function renderWordBank() {
+            const bank = document.getElementById('word-bank');
+            bank.innerHTML = '';
+
+            // Display alphabetically for neatness
+            const sorted = [...placedWords].sort((a, b) => a.word.localeCompare(b.word));
+
+            sorted.forEach(item => {
+                const pill = document.createElement('div');
+                pill.className = `word-pill flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs sm:text-sm font-bold tracking-wide ${
+                    item.found
+                        ? 'found bg-emerald-950/60 border-emerald-500/30 text-emerald-200'
+                        : 'bg-emerald-900/50 border-amber-400/25 text-amber-100'
+                }`;
+                if (item.found) {
+                    pill.style.borderColor = item.color;
+                }
+                pill.innerHTML = `
+                    <span class="truncate">${item.word}</span>
+                    ${item.found
+                        ? `<span style="color:${item.color}" class="font-extrabold shrink-0">✓</span>`
+                        : `<span class="w-2 h-2 rounded-full bg-amber-400/40 shrink-0"></span>`
+                    }
+                `;
+                bank.appendChild(pill);
+            });
+        }
+
+        // ============================================================
+        // 6. SVG BEAM HIGHLIGHTING (Found Words + Active Drag)
+        // ============================================================
+        function getCellCenter(r, c) {
+            const wrapper = document.getElementById('grid-wrapper');
+            const el = document.querySelector(`.grid-cell[data-r="${r}"][data-c="${c}"]`);
+            if (!wrapper || !el) return null;
+            const wRect = wrapper.getBoundingClientRect();
+            const cRect = el.getBoundingClientRect();
+            return {
+                x: cRect.left - wRect.left + cRect.width / 2,
+                y: cRect.top - wRect.top + cRect.height / 2,
+                size: Math.min(cRect.width, cRect.height)
+            };
+        }
+
+        function drawSelectionSVG() {
+            const svg = document.getElementById('selection-svg');
+            if (!svg) return;
+            svg.innerHTML = '';
+
+            // 1. Draw permanently found words
+            placedWords.forEach(item => {
+                if (!item.found) return;
+                const first = item.cells[0];
+                const last = item.cells[item.cells.length - 1];
+                const p1 = getCellCenter(first.r, first.c);
+                const p2 = getCellCenter(last.r, last.c);
+                if (!p1 || !p2) return;
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', p1.x);
+                line.setAttribute('y1', p1.y);
+                line.setAttribute('x2', p2.x);
+                line.setAttribute('y2', p2.y);
+                line.setAttribute('stroke', item.color);
+                line.setAttribute('stroke-width', p1.size * 0.78);
+                line.setAttribute('stroke-linecap', 'round');
+                line.setAttribute('stroke-opacity', '0.45');
+                svg.appendChild(line);
+            });
+
+            // 2. Draw active drag selection beam
+            if (currentCells.length > 0) {
+                const first = currentCells[0];
+                const last = currentCells[currentCells.length - 1];
+                const p1 = getCellCenter(first.r, first.c);
+                const p2 = getCellCenter(last.r, last.c);
+                if (p1 && p2) {
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', p1.x);
+                    line.setAttribute('y1', p1.y);
+                    line.setAttribute('x2', p2.x);
+                    line.setAttribute('y2', p2.y);
+                    line.setAttribute('stroke', '#fcd34d');
+                    line.setAttribute('stroke-width', p1.size * 0.82);
+                    line.setAttribute('stroke-linecap', 'round');
+                    line.setAttribute('stroke-opacity', '0.68');
+                    svg.appendChild(line);
+                }
+            }
+        }
+
+        // Redraw SVG on window resize
+        window.addEventListener('resize', () => {
+            requestAnimationFrame(drawSelectionSVG);
+        });
+
+        // ============================================================
+        // 7. SELECTION LOGIC (Drag + Tap-Start/Tap-End Fallback)
+        // ============================================================
+        function getLineCells(r1, c1, r2, c2) {
+            const dr = r2 - r1;
+            const dc = c2 - c1;
+            const absR = Math.abs(dr);
+            const absC = Math.abs(dc);
+
+            // Must be a straight horizontal, vertical, or exact 45-deg diagonal line
+            if (dr === 0 || dc === 0 || absR === absC) {
+                const steps = Math.max(absR, absC);
+                const stepR = steps === 0 ? 0 : dr / steps;
+                const stepC = steps === 0 ? 0 : dc / steps;
+                const cells = [];
+                for (let i = 0; i <= steps; i++) {
+                    cells.push({ r: r1 + stepR * i, c: c1 + stepC * i });
+                }
+                return cells;
+            }
+            return null;
+        }
+
+        function updateSelectionHighlight() {
+            document.querySelectorAll('.grid-cell.selected').forEach(el => el.classList.remove('selected'));
+            let wordStr = '';
+            currentCells.forEach(({ r, c }) => {
+                const el = document.querySelector(`.grid-cell[data-r="${r}"][data-c="${c}"]`);
+                if (el) el.classList.add('selected');
+                wordStr += grid[r][c];
+            });
+            document.getElementById('live-word').textContent = wordStr || '—';
+            drawSelectionSVG();
+        }
+
+        function clearTapStartVisual() {
+            document.querySelectorAll('.grid-cell.tap-start').forEach(el => el.classList.remove('tap-start'));
+        }
+
+        function checkSelectedCells(cells) {
+            if (!cells || cells.length < 2) return false;
+            attemptsCount++;
+            const forward = cells.map(({ r, c }) => grid[r][c]).join('');
+            const backward = [...forward].reverse().join('');
+
+            const match = placedWords.find(item =>
+                !item.found && (item.word === forward || item.word === backward)
+            );
+
+            if (match) {
+                match.found = true;
+                foundWordsCount++;
+                streak++;
+                const bonus = streak > 1 ? streak * 25 : 0;
+                const earned = 100 + bonus;
+                score += earned;
+
+                document.getElementById('score-display').textContent = score;
+                const streakBadge = document.getElementById('streak-badge');
+                if (streak >= 2) {
+                    streakBadge.textContent = `x${streak}`;
+                    streakBadge.classList.remove('hidden');
+                }
+
+                sfxFound();
+                showMeaningToast(match.word, earned);
+
+                // Remove any hint pulse
+                document.querySelectorAll('.grid-cell.hint-pulse').forEach(el => el.classList.remove('hint-pulse'));
+
+                updateCounters();
+                renderWordBank();
+                drawSelectionSVG();
+
+                if (foundWordsCount === placedWords.length) {
+                    setTimeout(showVictory, 600);
+                }
+                return true;
+            } else {
+                streak = 0;
+                document.getElementById('streak-badge').classList.add('hidden');
+            }
+            return false;
+        }
+
+        function getCellFromPointerEvent(e) {
+            const target = document.elementFromPoint(e.clientX, e.clientY);
+            if (target && target.classList.contains('grid-cell')) {
+                return {
+                    r: parseInt(target.dataset.r, 10),
+                    c: parseInt(target.dataset.c, 10),
+                    el: target
+                };
+            }
+            return null;
+        }
+
+        const gridWrapper = document.getElementById('grid-wrapper');
+
+        gridWrapper.addEventListener('pointerdown', (e) => {
+            const cell = getCellFromPointerEvent(e);
+            if (!cell) return;
+            ensureAudio();
+            sfxSelect();
+
+            // Capture pointer so dragging smoothly tracks outside cell boundaries
+            gridWrapper.setPointerCapture(e.pointerId);
+
+            isDragging = true;
+            startCell = { r: cell.r, c: cell.c };
+            currentCells = [startCell];
+            updateSelectionHighlight();
+        });
+
+        gridWrapper.addEventListener('pointermove', (e) => {
+            if (!isDragging || !startCell) return;
+            const cell = getCellFromPointerEvent(e);
+            if (!cell) return;
+
+            const line = getLineCells(startCell.r, startCell.c, cell.r, cell.c);
+            if (line) {
+                currentCells = line;
+                updateSelectionHighlight();
+            }
+        });
+
+        function handlePointerEnd(e) {
+            if (!isDragging) return;
+            isDragging = false;
+
+            const endCell = currentCells[currentCells.length - 1];
+
+            // If user dragged across multiple cells, check the selection immediately
+            if (currentCells.length > 1) {
+                clearTapStartVisual();
+                tapStartCell = null;
+                checkSelectedCells(currentCells);
+            } else if (startCell) {
+                // Single tap fallback: tap start cell, then tap end cell
+                if (!tapStartCell) {
+                    tapStartCell = { ...startCell };
+                    clearTapStartVisual();
+                    const el = document.querySelector(`.grid-cell[data-r="${startCell.r}"][data-c="${startCell.c}"]`);
+                    if (el) el.classList.add('tap-start');
+                } else {
+                    const line = getLineCells(tapStartCell.r, tapStartCell.c, startCell.r, startCell.c);
+                    if (line && line.length > 1) {
+                        checkSelectedCells(line);
+                    }
+                    clearTapStartVisual();
+                    tapStartCell = null;
+                }
+            }
+
+            currentCells = [];
+            startCell = null;
+            updateSelectionHighlight();
+        }
+
+        gridWrapper.addEventListener('pointerup', handlePointerEnd);
+        gridWrapper.addEventListener('pointercancel', handlePointerEnd);
+
+        // ============================================================
+        // 8. HINT, TIMER & VICTORY
+        // ============================================================
+        function useHint() {
+            const unfound = placedWords.filter(item => !item.found);
+            if (unfound.length === 0) return;
+
+            sfxHint();
+            hintsUsed++;
+            document.getElementById('hint-count-label').textContent = `Hints Used: ${hintsUsed}`;
+
+            // Remove old hints
+            document.querySelectorAll('.grid-cell.hint-pulse').forEach(el => el.classList.remove('hint-pulse'));
+
+            const target = unfound[Math.floor(Math.random() * unfound.length)];
+            const first = target.cells[0];
+            const el = document.querySelector(`.grid-cell[data-r="${first.r}"][data-c="${first.c}"]`);
+            if (el) {
+                el.classList.add('hint-pulse');
+            }
+        }
+
+        function formatTime(secs) {
+            const m = String(Math.floor(secs / 60)).padStart(2, '0');
+            const s = String(secs % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerSeconds = 0;
+            document.getElementById('timer-display').textContent = '00:00';
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+            }, 1000);
+        }
+
+        function showVictory() {
+            clearInterval(timerInterval);
+            sfxVictory();
+            launchConfetti();
+
+            const accuracy = attemptsCount > 0
+                ? Math.min(100, Math.round((placedWords.length / attemptsCount) * 100))
+                : 100;
+
+            document.getElementById('final-time').textContent = formatTime(timerSeconds);
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            // Send to RunPulse Portal
+            (function sendScoreToPortal(){
+                const payload = {
+                    type: 'GAME_SCORE',
+                    id: 'run_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+                    username: (window.portalPlayerName || 'Guest'),
+                    score: Math.max(0, Math.floor(Number(score) || 0)),
+                    coins: 0,
+                    character: 'Islamic Word Search',
+                    timestamp: Date.now(),
+                    source: 'islamic-word-search',
+                    meta: { time: formatTime(timerSeconds), accuracy: accuracy, category: currentCategoryKey }
+                };
+                try { if (window.opener && !window.opener.closed) window.opener.postMessage(payload, '*'); } catch(e) {}
+                try {
+                    const key = 'runpulse_portal_records_v1';
+                    const raw = localStorage.getItem(key);
+                    const list = raw ? JSON.parse(raw) : [];
+                    const arr = Array.isArray(list) ? list : [];
+                    if (!arr.some(r => r && r.id === payload.id)) { arr.unshift(payload); localStorage.setItem(key, JSON.stringify(arr)); }
+                } catch(e) {}
+                const st = document.getElementById('portal-send-status');
+                if (st) st.textContent = 'Saved: ' + payload.username + ' | ' + payload.score + ' pts';
+            })();
+
+            const stars = hintsUsed === 0 ? 3 : (hintsUsed <= 2 ? 2 : 1);
+            const starsContainer = document.getElementById('victory-stars');
+            starsContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const span = document.createElement('span');
+                span.textContent = '★';
+                span.className = i < stars ? 'star-gold' : 'text-emerald-900';
+                starsContainer.appendChild(span);
+            }
+
+            document.getElementById('victory-modal').classList.remove('hidden');
+        }
+
+        // ============================================================
+        // 9. CONFETTI CELEBRATION
+        // ============================================================
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f59e0b', '#fcd34d', '#10b981', '#34d399', '#fef3c7'];
+            const pieces = Array.from({ length: 90 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 120,
+                w: 6 + Math.random() * 6,
+                h: 6 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: 2.5 + Math.random() * 3.5,
+                vx: (Math.random() - 0.5) * 3,
+                angle: Math.random() * 360,
+                spin: (Math.random() - 0.5) * 8
+            }));
+
+            let frames = 0;
+            function frame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.angle += p.spin;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frames++;
+                if (frames < 180) {
+                    requestAnimationFrame(frame);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        // Start game on load
+        window.onload = function(){
+            const urlParams = new URLSearchParams(window.location.search);
+            window.portalPlayerName = ((urlParams.get('username') || urlParams.get('user') || '').trim()) || window.portalPlayerName || 'Guest';
+            const portalNameEl = document.getElementById('portal-player-name');
+            if (portalNameEl) portalNameEl.textContent = window.portalPlayerName;
+            initGame();
+        };
+    </script>
+</body>
+</html>

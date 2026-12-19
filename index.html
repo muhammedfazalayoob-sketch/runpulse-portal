@@ -1846,20 +1846,24 @@
       }
 
       function getDefaultGameUrl() {
-        return '';
+        try {
+          return new URL('game.html', window.location.href).toString();
+        } catch (err) {
+          return 'game.html';
+        }
       }
 
       function loadSavedGameUrl() {
         try {
           let savedUrl = (localStorage.getItem(GAME_URL_KEY) || '').trim();
-          if (savedUrl && /(^|[\/])game\.html(\?|#|$)/i.test(savedUrl)) {
-            savedUrl = '';
-            localStorage.removeItem(GAME_URL_KEY);
+          if (!savedUrl) {
+            savedUrl = getDefaultGameUrl();
+            localStorage.setItem(GAME_URL_KEY, savedUrl);
           }
           externalGameUrlInput.value = savedUrl;
           updateGameUrlDisplay(savedUrl);
         } catch (err) {
-          updateGameUrlDisplay('');
+          updateGameUrlDisplay(getDefaultGameUrl());
         }
       }
 
@@ -1881,9 +1885,11 @@
           updateGameUrlDisplay(val);
           showFeedback('External game URL saved.');
         } else {
-          localStorage.removeItem(GAME_URL_KEY);
-          updateGameUrlDisplay('');
-          showFeedback('External game URL cleared.');
+          const def = getDefaultGameUrl();
+          localStorage.setItem(GAME_URL_KEY, def);
+          externalGameUrlInput.value = def;
+          updateGameUrlDisplay(def);
+          showFeedback('Game URL reset to bundled Islamic game.');
         }
       }
 
