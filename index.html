@@ -1846,25 +1846,20 @@
       }
 
       function getDefaultGameUrl() {
-        // Default to the bundled game shipped with this portal
-        try {
-          return new URL('game.html', window.location.href).toString();
-        } catch (err) {
-          return 'game.html';
-        }
+        return '';
       }
 
       function loadSavedGameUrl() {
         try {
           let savedUrl = (localStorage.getItem(GAME_URL_KEY) || '').trim();
-          if (!savedUrl) {
-            savedUrl = getDefaultGameUrl();
-            localStorage.setItem(GAME_URL_KEY, savedUrl);
+          if (savedUrl && /(^|[\/])game\.html(\?|#|$)/i.test(savedUrl)) {
+            savedUrl = '';
+            localStorage.removeItem(GAME_URL_KEY);
           }
           externalGameUrlInput.value = savedUrl;
           updateGameUrlDisplay(savedUrl);
         } catch (err) {
-          updateGameUrlDisplay(getDefaultGameUrl());
+          updateGameUrlDisplay('');
         }
       }
 
@@ -1886,11 +1881,9 @@
           updateGameUrlDisplay(val);
           showFeedback('External game URL saved.');
         } else {
-          const def = getDefaultGameUrl();
-          localStorage.setItem(GAME_URL_KEY, def);
-          externalGameUrlInput.value = def;
-          updateGameUrlDisplay(def);
-          showFeedback('Game URL reset to bundled Subway Runner 3D.');
+          localStorage.removeItem(GAME_URL_KEY);
+          updateGameUrlDisplay('');
+          showFeedback('External game URL cleared.');
         }
       }
 
