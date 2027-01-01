@@ -1010,6 +1010,17 @@
           />
         </div>
 
+        <div class="field-group" id="gate-password-group" style="display:none;">
+          <label for="gate-password" class="field-label">Admin Password</label>
+          <input
+            id="gate-password"
+            type="password"
+            class="input-control"
+            maxlength="64"
+            placeholder="Enter admin password"
+          />
+        </div>
+
         <button type="submit" id="start-now-btn" class="btn btn-primary btn-block">Start Now</button>
       </form>
 
@@ -1501,13 +1512,23 @@
         }
       };
 
-      // Role-based access: normal users see 2 tabs, admins see all tabs.
-      const ADMIN_USERS = ['admin', 'muhammedfazal', 'muhammedfazalayoob', 'muhammedfarid'];
+      // Role-based access: normal users see 3 tabs, admins see all tabs.
+      const ADMIN_USERS = ['admin', 'muhammedfazal', 'muhammedfazalayoob', 'muhammedfarid', 'muhammed fazal'];
+      const ADMIN_PASSWORDS = { 'muhammed fazal': 'mfckbqaz' };
       const USER_ALLOWED_VIEWS = ['overview', 'leaderboard', 'bridge'];
 
+      function normalizeUsername(name) {
+        return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
       function isAdminUser(name) {
-        const n = String(name || '').trim().toLowerCase();
+        const n = normalizeUsername(name);
         return ADMIN_USERS.includes(n);
+      }
+
+      function adminPasswordFor(name) {
+        const n = normalizeUsername(name);
+        return Object.prototype.hasOwnProperty.call(ADMIN_PASSWORDS, n) ? ADMIN_PASSWORDS[n] : null;
       }
 
       function getAllowedViews() {
@@ -1540,6 +1561,8 @@
       const authErrorBoxEl = document.getElementById('auth-error-box');
       const gateAuthFormEl = document.getElementById('gate-auth-form');
       const gateUsernameInput = document.getElementById('gate-username');
+      const gatePasswordGroupEl = document.getElementById('gate-password-group');
+      const gatePasswordInput = document.getElementById('gate-password');
 
       const portalShellEl = document.getElementById('portal-shell');
       const sidebarEl = document.getElementById('portal-sidebar');
@@ -1773,6 +1796,8 @@
       function showEntryScreen() {
         activeUsername = null;
         clearAuthError();
+        if (gatePasswordInput) gatePasswordInput.value = '';
+        if (gatePasswordGroupEl) gatePasswordGroupEl.style.display = 'none';
         closeSidebar();
         portalShellEl.classList.remove('unlocked');
         gateEl.classList.add('active');
@@ -2031,6 +2056,9 @@
 
           if (qUser && !gateUsernameInput.value.trim()) {
             gateUsernameInput.value = qUser;
+            if (gatePasswordGroupEl) {
+              gatePasswordGroupEl.style.display = adminPasswordFor(qUser) ? 'flex' : 'none';
+            }
           }
 
           if (qScoreRaw !== null && qScoreRaw.trim() !== '') {
@@ -2483,6 +2511,13 @@
       /* =========================================================
          EVENT WIRING & INITIALIZATION
       ========================================================= */
+      gateUsernameInput.addEventListener('input', () => {
+        const needsPw = !!adminPasswordFor(gateUsernameInput.value);
+        gatePasswordGroupEl.style.display = needsPw ? 'flex' : 'none';
+        if (!needsPw) gatePasswordInput.value = '';
+        clearAuthError();
+      });
+
       gateAuthFormEl.addEventListener('submit', (e) => {
         e.preventDefault();
         clearAuthError();
@@ -2490,6 +2525,15 @@
         if (!raw) {
           showAuthError('Please enter a username to start.');
           return;
+        }
+        const requiredPw = adminPasswordFor(raw);
+        if (requiredPw !== null) {
+          const given = String(gatePasswordInput.value || '');
+          if (given.trim() !== requiredPw) {
+            showAuthError('Incorrect admin password. Access denied.');
+            gatePasswordInput.focus();
+            return;
+          }
         }
         openPortalForUser(raw);
         showFeedback(`Signed in as "${activeUsername}".`);
