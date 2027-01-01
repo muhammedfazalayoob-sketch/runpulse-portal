@@ -42,6 +42,57 @@
       --radius-full: 9999px;
     }
 
+    [data-theme="dark"] {
+      --bg-canvas: #0b1120;
+      --bg-surface: #111c33;
+      --bg-subtle: #17253f;
+      --bg-sidebar: #070d1a;
+      --bg-sidebar-hover: #1b2942;
+      --border-soft: #233452;
+      --border-strong: #33496d;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --indigo-50: #1e2147;
+      --indigo-100: #2b3060;
+      --emerald-50: #0d2b24;
+      --emerald-100: #134235;
+      --amber-50: #33240b;
+      --rose-50: #3a1620;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="dark"] table.data-table tbody tr:hover {
+      background: #16243d;
+    }
+
+    [data-theme="dark"] .char-badge,
+    [data-theme="dark"] .rank-badge {
+      background: #1b2942;
+      border-color: #2b3d5c;
+      color: #cbd5e1;
+    }
+
+    [data-theme="dark"] .rank-1 { background: #4a3708; color: #fde68a; border-color: #926d16; }
+    [data-theme="dark"] .rank-2 { background: #27344a; color: #e2e8f0; border-color: #475569; }
+    [data-theme="dark"] .rank-3 { background: #4a2712; color: #fed7aa; border-color: #9a4a1c; }
+
+    [data-theme="dark"] input.input-control,
+    [data-theme="dark"] select.input-control,
+    [data-theme="dark"] textarea.input-control {
+      background: #0f192e;
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .detail-row,
+    [data-theme="dark"] .bridge-kv {
+      background: #17253f;
+      border-color: var(--border-soft);
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -590,8 +641,41 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
       border-radius: var(--radius-md);
-      padding: 18px 20px;
+      padding: 20px 22px;
       box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 36px;
+      height: 32px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--bg-subtle);
+      transform: scale(1.05);
+    }
+
+    .topbar-inner {
+      box-shadow: none;
     }
 
     .metric-label {
@@ -1100,6 +1184,7 @@
               <span>User:</span>
               <span id="header-username">—</span>
             </div>
+            <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark and light mode" title="Toggle Dark / Light">??</button>
             <button type="button" id="open-log-score-btn" class="btn btn-primary btn-compact">Log Score</button>
             <button type="button" id="sign-out-btn" class="btn btn-secondary btn-compact">Sign Out</button>
           </div>
@@ -1556,6 +1641,29 @@
       /* =========================================================
          DOM REFERENCES
       ========================================================= */
+      const THEME_KEY = 'runpulse_portal_theme_v1';
+      const themeToggleBtn = document.getElementById('theme-toggle-btn');
+
+      function applyTheme(mode) {
+        const dark = mode === 'dark';
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        if (themeToggleBtn) themeToggleBtn.textContent = dark ? '??' : '??';
+        try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {}
+      }
+
+      function initTheme() {
+        let saved = 'light';
+        try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+        applyTheme(saved);
+      }
+
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          applyTheme(isDark ? 'light' : 'dark');
+        });
+      }
+
       const gateEl = document.getElementById('session-gate');
       const authErrorBoxEl = document.getElementById('auth-error-box');
       const gateAuthFormEl = document.getElementById('gate-auth-form');
@@ -2650,6 +2758,7 @@
       });
 
       function initApp() {
+        initTheme();
         inspectPayload({
           status: 'ready',
           bridge: ['postMessage', 'url-query', 'localStorage'],
