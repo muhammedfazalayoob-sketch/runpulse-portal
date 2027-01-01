@@ -1070,7 +1070,7 @@
                     username: (window.portalPlayerName || 'Guest'),
                     score: Math.max(0, Math.floor(Number(score) || 0)),
                     coins: 0,
-                    character: 'Islamic Word Search',
+                    character: (currentCategoryKey || 'Islamic Word Search'),
                     timestamp: Date.now(),
                     source: 'islamic-word-search',
                     meta: { time: formatTime(timerSeconds), accuracy: accuracy, category: currentCategoryKey }

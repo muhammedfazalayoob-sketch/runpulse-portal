@@ -1227,11 +1227,13 @@
                 />
                 <select id="filter-character-select" class="input-control" aria-label="Filter by character">
                   <option value="ALL">All Characters</option>
-                  <option value="Jake">Jake</option>
-                  <option value="Fresh">Fresh</option>
-                  <option value="Tricky">Tricky</option>
-                  <option value="Spike">Spike</option>
-                  <option value="External Game">External Game</option>
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                  <option value="Pillars &amp; Basics">Pillars &amp; Basics</option>
+                  <option value="Sacred Places">Sacred Places</option>
+                  <option value="Islamic Months">Islamic Months</option>
+                  <option value="Prophets / Ambiya">Prophets / Ambiya</option>
                 </select>
                 <select id="sort-history-select" class="input-control" aria-label="Sort history records">
                   <option value="recent_desc">Sort: Date (Newest)</option>
@@ -1359,12 +1361,14 @@
                     <div class="field-group">
                       <label for="test-payload-char" class="field-label">Character</label>
                       <select id="test-payload-char" class="input-control">
-                        <option value="Jake">Jake</option>
-                        <option value="Fresh">Fresh</option>
-                        <option value="Tricky">Tricky</option>
-                        <option value="Spike">Spike</option>
-                        <option value="External Game">External Game</option>
-                      </select>
+                          <option value="Easy">Easy</option>
+                          <option value="Medium">Medium</option>
+                          <option value="Hard">Hard</option>
+                          <option value="Pillars &amp; Basics">Pillars &amp; Basics</option>
+                          <option value="Sacred Places">Sacred Places</option>
+                          <option value="Islamic Months">Islamic Months</option>
+                          <option value="Prophets / Ambiya">Prophets / Ambiya</option>
+                        </select>
                     </div>
                   </div>
                   <div class="form-grid-2">
@@ -1417,12 +1421,14 @@
         <div class="field-group">
           <label for="quick-character" class="field-label">Character</label>
           <select id="quick-character" class="input-control">
-            <option value="Jake">Jake</option>
-            <option value="Fresh">Fresh</option>
-            <option value="Tricky">Tricky</option>
-            <option value="Spike">Spike</option>
-            <option value="External Game">External Game</option>
-          </select>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+              <option value="Pillars &amp; Basics">Pillars &amp; Basics</option>
+              <option value="Sacred Places">Sacred Places</option>
+              <option value="Islamic Months">Islamic Months</option>
+              <option value="Prophets / Ambiya">Prophets / Ambiya</option>
+            </select>
         </div>
         <div class="modal-actions">
           <button type="button" id="cancel-log-modal-btn" class="btn btn-secondary btn-compact">Cancel</button>
@@ -1708,7 +1714,10 @@
         if (topbarConn) topbarConn.textContent = admin ? 'Bridge Active' : 'Portal Active';
         const logBtn = document.getElementById('open-log-score-btn');
         if (logBtn) logBtn.style.display = admin ? '' : 'none';
-        const feedbackDismiss = document.getElementById('dismiss-feedback-btn');
+        const testChar = document.getElementById('test-payload-char');
+        if (testChar) { testChar.disabled = !admin; testChar.title = admin ? '' : 'Only admin can change character'; }
+        const quickChar = document.getElementById('quick-character');
+        if (quickChar) { quickChar.disabled = !admin; }
         if (!admin && !canAccessView(currentView)) currentView = 'leaderboard';
       }
 
