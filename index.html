@@ -1190,7 +1190,6 @@
                     <th scope="col">#</th>
                     <th scope="col">Username</th>
                     <th scope="col">Score</th>
-                    <th scope="col">Coins</th>
                     <th scope="col">Character</th>
                     <th scope="col">Timestamp</th>
                   </tr>
@@ -1259,7 +1258,6 @@
                     <th scope="col">#</th>
                     <th scope="col">Username</th>
                     <th scope="col">Score</th>
-                    <th scope="col">Coins</th>
                     <th scope="col">Character</th>
                     <th scope="col">Timestamp</th>
                     <th scope="col">Actions</th>
@@ -2254,7 +2252,7 @@
         if (!recent.length) {
           const tr = document.createElement('tr');
           const td = document.createElement('td');
-          td.colSpan = 6;
+          td.colSpan = 5;
           td.className = 'empty-state';
           td.textContent = 'No recent runs logged yet.';
           tr.appendChild(td);
@@ -2268,7 +2266,6 @@
             <td class="mono">${i + 1}</td>
             <td><strong>${escapeHtml(row.username)}</strong></td>
             <td><span class="score-pill mono">${row.score.toLocaleString()}</span></td>
-            <td class="mono">${row.coins.toLocaleString()}</td>
             <td><span class="char-badge">${escapeHtml(row.character)}</span></td>
             <td class="mono">${escapeHtml(formatTimestamp(row.timestamp))}</td>
           `;
@@ -2338,10 +2335,6 @@
           scoreSpan.textContent = row.score.toLocaleString();
           tdScore.appendChild(scoreSpan);
 
-          const tdCoins = document.createElement('td');
-          tdCoins.className = 'mono';
-          tdCoins.textContent = row.coins.toLocaleString();
-
           const tdChar = document.createElement('td');
           const charSpan = document.createElement('span');
           charSpan.className = 'char-badge';
@@ -2363,7 +2356,7 @@
           });
           tdActions.appendChild(delBtn);
 
-          tr.append(tdIdx, tdUser, tdScore, tdCoins, tdChar, tdTime, tdActions);
+          tr.append(tdIdx, tdUser, tdScore, tdChar, tdTime, tdActions);
           historyTbodyEl.appendChild(tr);
         });
       }
