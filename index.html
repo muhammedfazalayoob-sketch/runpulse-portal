@@ -1495,6 +1495,23 @@
         }
       };
 
+      // Role-based access: normal users see 2 tabs, admins see all tabs.
+      const ADMIN_USERS = ['admin', 'muhammedfazal', 'muhammedfazalayoob', 'muhammedfarid'];
+      const USER_ALLOWED_VIEWS = ['leaderboard', 'bridge'];
+
+      function isAdminUser(name) {
+        const n = String(name || '').trim().toLowerCase();
+        return ADMIN_USERS.includes(n);
+      }
+
+      function getAllowedViews() {
+        return isAdminUser(activeUsername) ? Object.keys(VIEW_META) : USER_ALLOWED_VIEWS.slice();
+      }
+
+      function canAccessView(viewName) {
+        return getAllowedViews().indexOf(viewName) !== -1;
+      }
+
       const STARTER_RUNS = [
         { username: 'aria_dash', score: 4820, coins: 138, character: 'Jake', source: 'starter', offsetMin: 210 },
         { username: 'kaito_run', score: 3940, coins: 112, character: 'Fresh', source: 'starter', offsetMin: 175 },
@@ -1678,6 +1695,23 @@
         }
       }
 
+      function applyRoleAccess() {
+        const admin = isAdminUser(activeUsername);
+        const allowed = getAllowedViews();
+        navItems.forEach((btn) => {
+          const view = btn.dataset.view;
+          btn.style.display = allowed.indexOf(view) !== -1 ? '' : 'none';
+        });
+        const roleNote = document.getElementById('sidebar-role-note');
+        if (roleNote) roleNote.textContent = admin ? 'Admin: all tabs visible' : 'User view: Leaderboard & Game Bridge';
+        const topbarConn = topbarConnectionStatusEl;
+        if (topbarConn) topbarConn.textContent = admin ? 'Bridge Active' : 'Portal Active';
+        const logBtn = document.getElementById('open-log-score-btn');
+        if (logBtn) logBtn.style.display = admin ? '' : 'none';
+        const feedbackDismiss = document.getElementById('dismiss-feedback-btn');
+        if (!admin && !canAccessView(currentView)) currentView = 'leaderboard';
+      }
+
       function openPortalForUser(username) {
         const cleanUser = String(username || '').trim();
         if (!cleanUser) return;
@@ -1698,11 +1732,17 @@
         gateEl.classList.remove('active');
         portalShellEl.classList.add('unlocked');
 
-        headerUsernameEl.textContent = activeUsername;
+        headerUsernameEl.textContent = activeUsername + (isAdminUser(activeUsername) ? ' (Admin)' : '');
         overviewActiveUserEl.textContent = activeUsername;
         quickUsernameInput.value = activeUsername;
         testPayloadUserInput.value = activeUsername;
 
+        applyRoleAccess();
+        if (!isAdminUser(activeUsername)) {
+          currentView = 'leaderboard';
+        } else {
+          currentView = 'overview';
+        }
         seedStarterDataIfNeeded();
         loadSavedGameUrl();
 
@@ -1738,6 +1778,10 @@
       ========================================================= */
       function switchView(viewName) {
         if (!VIEW_META[viewName]) viewName = 'overview';
+        if (activeUsername && !canAccessView(viewName)) {
+          const allowed = getAllowedViews();
+          viewName = allowed[0] || 'overview';
+        }
         currentView = viewName;
 
         navItems.forEach((btn) => {
