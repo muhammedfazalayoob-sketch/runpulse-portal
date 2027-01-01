@@ -1503,7 +1503,7 @@
 
       // Role-based access: normal users see 2 tabs, admins see all tabs.
       const ADMIN_USERS = ['admin', 'muhammedfazal', 'muhammedfazalayoob', 'muhammedfarid'];
-      const USER_ALLOWED_VIEWS = ['leaderboard', 'bridge'];
+      const USER_ALLOWED_VIEWS = ['overview', 'bridge'];
 
       function isAdminUser(name) {
         const n = String(name || '').trim().toLowerCase();
@@ -1709,7 +1709,7 @@
           btn.style.display = allowed.indexOf(view) !== -1 ? '' : 'none';
         });
         const roleNote = document.getElementById('sidebar-role-note');
-        if (roleNote) roleNote.textContent = admin ? 'Admin: all tabs visible' : 'User view: Leaderboard & Game Bridge';
+        if (roleNote) roleNote.textContent = admin ? 'Admin: all tabs visible' : 'User view: Overview & Game Bridge';
         const topbarConn = topbarConnectionStatusEl;
         if (topbarConn) topbarConn.textContent = admin ? 'Bridge Active' : 'Portal Active';
         const logBtn = document.getElementById('open-log-score-btn');
@@ -1718,7 +1718,7 @@
         if (testChar) { testChar.disabled = !admin; testChar.title = admin ? '' : 'Only admin can change character'; }
         const quickChar = document.getElementById('quick-character');
         if (quickChar) { quickChar.disabled = !admin; }
-        if (!admin && !canAccessView(currentView)) currentView = 'leaderboard';
+        if (!admin && !canAccessView(currentView)) currentView = 'overview';
       }
 
       function openPortalForUser(username) {
@@ -1747,11 +1747,7 @@
         testPayloadUserInput.value = activeUsername;
 
         applyRoleAccess();
-        if (!isAdminUser(activeUsername)) {
-          currentView = 'leaderboard';
-        } else {
-          currentView = 'overview';
-        }
+        currentView = isAdminUser(activeUsername) ? 'overview' : 'overview';
         seedStarterDataIfNeeded();
         loadSavedGameUrl();
 
