@@ -652,26 +652,58 @@
     }
 
     .theme-toggle-btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 36px;
+      justify-content: space-between;
+      width: 62px;
       height: 32px;
-      padding: 0;
-      border-radius: var(--radius-sm);
+      padding: 0 6px;
+      border-radius: var(--radius-full);
       border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 16px;
-      line-height: 1;
+      background: linear-gradient(135deg, #fde68a, #fbbf24);
+      color: #92400e;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.15s ease;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .theme-toggle-btn:hover {
-      background: var(--bg-subtle);
-      transform: scale(1.05);
+      border-color: var(--indigo-600);
+    }
+
+    .theme-toggle-btn .theme-icon {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      z-index: 1;
+    }
+
+    .theme-toggle-btn .theme-icon-moon { opacity: 0.45; }
+    .theme-toggle-btn .theme-icon-sun { opacity: 1; color: #78350f; }
+
+    .theme-toggle-btn .theme-toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform 0.22s ease;
+    }
+
+    .theme-toggle-btn.is-dark {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+
+    .theme-toggle-btn.is-dark .theme-icon-moon { opacity: 1; color: #e2e8f0; }
+    .theme-toggle-btn.is-dark .theme-icon-sun { opacity: 0.45; color: #94a3b8; }
+    .theme-toggle-btn.is-dark .theme-toggle-thumb {
+      transform: translateX(30px);
+      background: #475569;
     }
 
     .topbar-inner {
@@ -1184,7 +1216,7 @@
               <span>User:</span>
               <span id="header-username">—</span>
             </div>
-            <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark and light mode" title="Toggle Dark / Light">??</button>
+            <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark and light mode" title="Toggle Dark / Light"><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg><span class="theme-toggle-thumb"></span></button>
             <button type="button" id="open-log-score-btn" class="btn btn-primary btn-compact">Log Score</button>
             <button type="button" id="sign-out-btn" class="btn btn-secondary btn-compact">Sign Out</button>
           </div>
@@ -1647,7 +1679,7 @@
       function applyTheme(mode) {
         const dark = mode === 'dark';
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-        if (themeToggleBtn) themeToggleBtn.textContent = dark ? '??' : '??';
+        if (themeToggleBtn) themeToggleBtn.classList.toggle('is-dark', dark);
         try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {}
       }
 
