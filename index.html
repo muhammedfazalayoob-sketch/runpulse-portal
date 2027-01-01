@@ -582,7 +582,7 @@
     ========================================================= */
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
 
@@ -1119,19 +1119,9 @@
         <section id="view-overview" class="subview active" aria-label="Overview dashboard">
           <div class="metrics-grid">
             <div class="metric-card">
-              <div class="metric-label">Total Runs</div>
-              <div id="metric-total-runs" class="metric-value mono">0</div>
-              <div class="metric-sub">Recorded across all sessions</div>
-            </div>
-            <div class="metric-card">
               <div class="metric-label">Best Score</div>
               <div id="metric-high-score" class="metric-value mono">0</div>
               <div id="metric-high-holder" class="metric-sub">Top Runner: —</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-label">Total Coins</div>
-              <div id="metric-total-coins" class="metric-value mono">0</div>
-              <div class="metric-sub">Collected in logged runs</div>
             </div>
             <div class="metric-card">
               <div class="metric-label">Average Score</div>
@@ -1240,12 +1230,7 @@
                 <select id="filter-character-select" class="input-control" aria-label="Filter by character">
                   <option value="ALL">All Characters</option>
                   <option value="Easy">Easy</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Hard">Hard</option>
                   <option value="Pillars &amp; Basics">Pillars &amp; Basics</option>
-                  <option value="Sacred Places">Sacred Places</option>
-                  <option value="Islamic Months">Islamic Months</option>
-                  <option value="Prophets / Ambiya">Prophets / Ambiya</option>
                 </select>
                 <select id="sort-history-select" class="input-control" aria-label="Sort history records">
                   <option value="recent_desc">Sort: Date (Newest)</option>
@@ -1373,14 +1358,9 @@
                     <div class="field-group">
                       <label for="test-payload-char" class="field-label">Character</label>
                       <select id="test-payload-char" class="input-control">
-                          <option value="Easy">Easy</option>
-                          <option value="Medium">Medium</option>
-                          <option value="Hard">Hard</option>
-                          <option value="Pillars &amp; Basics">Pillars &amp; Basics</option>
-                          <option value="Sacred Places">Sacred Places</option>
-                          <option value="Islamic Months">Islamic Months</option>
-                          <option value="Prophets / Ambiya">Prophets / Ambiya</option>
-                        </select>
+                  <option value="Easy">Easy</option>
+                  <option value="Pillars &amp; Basics">Pillars &amp; Basics</option>
+                </select>
                     </div>
                   </div>
                   <div class="form-grid-2">
@@ -1433,14 +1413,9 @@
         <div class="field-group">
           <label for="quick-character" class="field-label">Character</label>
           <select id="quick-character" class="input-control">
-              <option value="Easy">Easy</option>
-              <option value="Medium">Medium</option>
-              <option value="Hard">Hard</option>
-              <option value="Pillars &amp; Basics">Pillars &amp; Basics</option>
-              <option value="Sacred Places">Sacred Places</option>
-              <option value="Islamic Months">Islamic Months</option>
-              <option value="Prophets / Ambiya">Prophets / Ambiya</option>
-            </select>
+                  <option value="Easy">Easy</option>
+                  <option value="Pillars &amp; Basics">Pillars &amp; Basics</option>
+                </select>
         </div>
         <div class="modal-actions">
           <button type="button" id="cancel-log-modal-btn" class="btn btn-secondary btn-compact">Cancel</button>
@@ -1588,10 +1563,8 @@
       const dismissFeedbackBtn = document.getElementById('dismiss-feedback-btn');
 
       // Overview metrics & cards
-      const metricTotalRunsEl = document.getElementById('metric-total-runs');
       const metricHighScoreEl = document.getElementById('metric-high-score');
       const metricHighHolderEl = document.getElementById('metric-high-holder');
-      const metricTotalCoinsEl = document.getElementById('metric-total-coins');
       const metricAvgScoreEl = document.getElementById('metric-avg-score');
       const metricUniqueUsersEl = document.getElementById('metric-unique-users');
       const trendCanvasEl = document.getElementById('score-trend-canvas');
@@ -2127,10 +2100,8 @@
 
         const avgScore = totalRuns > 0 ? Math.round(scoreSum / totalRuns) : 0;
 
-        metricTotalRunsEl.textContent = totalRuns.toLocaleString();
         metricHighScoreEl.textContent = highScore.toLocaleString();
         metricHighHolderEl.textContent = totalRuns > 0 ? `Top Runner: ${highHolder}` : 'Top Runner: —';
-        metricTotalCoinsEl.textContent = totalCoins.toLocaleString();
         metricAvgScoreEl.textContent = avgScore.toLocaleString();
         metricUniqueUsersEl.textContent = `${usersSet.size.toLocaleString()} registered usernames`;
         navHistoryCountEl.textContent = String(totalRuns);
