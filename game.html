@@ -459,7 +459,7 @@
                 words: ["RAMADAN", "MUHARRAM", "SHAWWAL", "RAJAB", "SHABAN", "SAFAR", "DHULHIJJAH"]
             },
             prophets: {
-                title: "Prophets (Ambiya)",
+                title: "Prophets / Ambiya",
                 size: 12,
                 words: ["ADAM", "NUH", "IBRAHIM", "MUSA", "ISA", "YUSUF", "YUNUS", "DAWUD", "SULAIMAN", "AYYUB"]
             }
@@ -1070,7 +1070,7 @@
                     username: (window.portalPlayerName || 'Guest'),
                     score: Math.max(0, Math.floor(Number(score) || 0)),
                     coins: 0,
-                    character: (currentCategoryKey || 'Islamic Word Search'),
+                    character: (CATEGORIES[currentCategoryKey] ? CATEGORIES[currentCategoryKey].title : 'Pillars & Basics'),
                     timestamp: Date.now(),
                     source: 'islamic-word-search',
                     meta: { time: formatTime(timerSeconds), accuracy: accuracy, category: currentCategoryKey }
